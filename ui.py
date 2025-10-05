@@ -2,7 +2,7 @@ import customtkinter as ctk
 from quiz_brain import QuizBrain
 from tkinter import messagebox
 import random
-from quiz_data import quiz_data
+from quiz_data import fetch_quiz_data  # keep the function import
 
 class QuizInterface:
     def __init__(self, quiz: QuizBrain):
@@ -14,7 +14,7 @@ class QuizInterface:
         ctk.set_default_color_theme("blue")
 
         self.window = ctk.CTk()
-        self.window.title("Quiz Game 🧠")
+        self.window.title("Quiz Game ")
         self.window.geometry("600x520")
 
         # Score label
@@ -46,7 +46,6 @@ class QuizInterface:
         self.window.mainloop()
 
     def start_timer(self):
-        """Starts a 10-second countdown for each question."""
         self.timer_label.configure(text=f"Time Left: {self.timer_seconds}s")
         if self.timer_seconds > 0:
             self.timer_seconds -= 1
@@ -55,21 +54,18 @@ class QuizInterface:
             self.time_up()
 
     def reset_timer(self):
-        """Resets timer for a new question."""
         if self.timer_id:
             self.window.after_cancel(self.timer_id)
         self.timer_seconds = 10
         self.start_timer()
 
     def time_up(self):
-        """When timer runs out."""
         for btn in self.option_buttons:
             btn.configure(state="disabled", fg_color="#44475A")
         self.timer_label.configure(text="⏰ Time’s up!", text_color="#FF5555")
         self.window.after(1200, self.get_next_question)
 
     def get_next_question(self):
-        """Loads next question or ends quiz."""
         if self.timer_id:
             self.window.after_cancel(self.timer_id)
 
@@ -87,7 +83,6 @@ class QuizInterface:
             self.timer_label.configure(text="Game Over", text_color="#8BE9FD")
 
     def check_answer(self, idx):
-        """Handles answer checking."""
         if self.timer_id:
             self.window.after_cancel(self.timer_id)
 
@@ -103,8 +98,10 @@ class QuizInterface:
         self.window.after(800, self.get_next_question)
 
     def restart_quiz(self):
-        """Restarts entire quiz."""
-        random.shuffle(quiz_data)
-        self.quiz = QuizBrain(quiz_data)
+        """Fetch new dynamic quiz data and restart."""
+        new_quiz_data = fetch_quiz_data(amount=10)  # fetch fresh questions
+        random.shuffle(new_quiz_data)
+        self.quiz = QuizBrain(new_quiz_data)
         self.score_label.configure(text="Score: 0")
         self.get_next_question()
+
